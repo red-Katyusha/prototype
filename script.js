@@ -174,6 +174,7 @@ requestAnimationFrame(animate);
 const music = document.getElementById("bg-music");
 
 function unlockMusic() {
+  if (!music) return;
   music.play().then(() => {
     window.removeEventListener("click", unlockMusic);
     window.removeEventListener("keydown", unlockMusic);
@@ -181,8 +182,74 @@ function unlockMusic() {
   }).catch(() => {});
 }
 
-music.play().catch(() => {
-  window.addEventListener("click", unlockMusic);
-  window.addEventListener("keydown", unlockMusic);
-  window.addEventListener("touchstart", unlockMusic);
+if (music) {
+  music.play().catch(() => {
+    window.addEventListener("click", unlockMusic);
+    window.addEventListener("keydown", unlockMusic);
+    window.addEventListener("touchstart", unlockMusic);
+  });
+}
+
+const pages = {
+  home: document.getElementById("home-page"),
+  about: document.getElementById("about-page")
+};
+
+const pageButtons = document.querySelectorAll("[data-page]");
+const drawer = document.getElementById("mobile-drawer");
+const menuOpen = document.getElementById("menu-open");
+const menuClose = document.getElementById("menu-close");
+
+function switchPage(target) {
+  Object.keys(pages).forEach((key) => {
+    if (pages[key]) {
+      pages[key].classList.toggle("active", key === target);
+    }
+  });
+
+  pageButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.page === target);
+  });
+
+  if (drawer) {
+    drawer.classList.remove("open");
+  }
+
+  window.scrollTo(0, 0);
+}
+
+pageButtons.forEach((btn) => {
+  btn.addEventListener("click", () => switchPage(btn.dataset.page));
 });
+
+if (menuOpen && drawer) {
+  menuOpen.addEventListener("click", () => drawer.classList.add("open"));
+}
+
+if (menuClose && drawer) {
+  menuClose.addEventListener("click", () => drawer.classList.remove("open"));
+}
+
+const heroImg = document.querySelector(".hero-img");
+const heroImages = [
+  "who is this.jpeg",
+  "cool me.jpeg"
+];
+
+if (heroImg && heroImages.length > 1) {
+  heroImages.forEach((src) => {
+    const preload = new Image();
+    preload.src = src;
+  });
+
+  let currentHero = 0;
+
+  setInterval(() => {
+    heroImg.style.opacity = "0";
+    setTimeout(() => {
+      currentHero = (currentHero + 1) % heroImages.length;
+      heroImg.src = heroImages[currentHero];
+      heroImg.style.opacity = "1";
+    }, 450);
+  }, 3500);
+}
